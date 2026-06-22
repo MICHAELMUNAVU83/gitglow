@@ -14,13 +14,12 @@ GitGlow is a single-page Phoenix LiveView web application that helps developers 
 
 ```
 1. Landing Page
-   └── Minimal hero → CTA: "Polish my profile"
+   └── Minimal hero → CTA: "Start the 3-step setup"
 
 2. Input Stage
-   ├── Upload CV (PDF)
-   ├── Enter GitHub username or URL
-   ├── (Optional) Enter personal website URL
-   └── Choose a README style (e.g. Minimal, Hacker, Story, Showcase)
+   ├── Step 1: Upload CV (PDF) + enter GitHub username or URL
+   ├── Step 2: (Optional) enter personal website URL
+   └── Step 3: Choose a README style with visible examples
 
 3. Processing Stage
    ├── PDF parsed via Poppler → extracted text
@@ -30,6 +29,7 @@ GitGlow is a single-page Phoenix LiveView web application that helps developers 
 
 4. Questions Stage
    ├── AI generates 5–7 ambiguous, insight-driven questions
+   ├── UI confirms the extracted CV text was included
    └── User answers in a clean step-by-step form
 
 5. Generation Stage
@@ -73,11 +73,16 @@ The entire app lives in **one LiveView** (`lib/gitglow_web/live/gitglow_live.ex`
 
 Each step renders a different component, giving the feel of a multi-step wizard without page reloads.
 
+The input stage is split into smaller steps so the user only has to focus on one decision at a time.
+
 ### Key Assigns
 
 ```elixir
 socket
 |> assign(:step, :landing)
+|> assign(:input_step, 1)
+|> assign(:github, "")
+|> assign(:website, "")
 |> assign(:cv_text, nil)
 |> assign(:github_data, %{})
 |> assign(:website_text, nil)
@@ -93,7 +98,7 @@ socket
 ```
 components/
 ├── landing_component.ex       # Hero + CTA
-├── input_component.ex         # Upload + fields + style picker
+├── input_component.ex         # Guided 3-step input flow + style samples
 ├── processing_component.ex    # Animated progress indicator
 ├── questions_component.ex     # AI-generated Q&A form
 ├── generating_component.ex    # "Crafting your profile..." loader

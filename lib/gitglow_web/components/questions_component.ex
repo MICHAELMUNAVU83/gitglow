@@ -6,13 +6,18 @@ defmodule GitglowWeb.Components.Questions do
 
   attr :questions, :list, required: true
   attr :answers, :map, required: true
+  attr :cv_text, :string, default: nil
 
   def questions(assigns) do
     ~H"""
     <section class="max-w-xl mx-auto py-12">
       <.step_label index="02" title="A few sharp questions" />
       <p class="mt-4 text-ink/60">
-        Your answers add the personality a CV can't. Skip any that don't fit.
+        These are based on your CV, GitHub, and website, so we can fill in the
+        gaps your profile does not already spell out. Skip any that do not fit.
+      </p>
+      <p :if={String.trim(@cv_text || "") != ""} class="mt-3 rounded-xl border border-accent/15 bg-accent/5 px-4 py-3 text-sm text-ink/70">
+        We extracted text from your uploaded CV and used it in the analysis.
       </p>
 
       <form phx-submit="submit_answers" class="mt-8 space-y-6">

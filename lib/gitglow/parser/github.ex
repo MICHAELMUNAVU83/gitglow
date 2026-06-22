@@ -24,7 +24,8 @@ defmodule Gitglow.Parser.GitHub do
 
       true ->
         with {:ok, profile} <- get("/users/#{username}"),
-             {:ok, repos} <- get("/users/#{username}/repos?sort=stars&per_page=6") do
+             {:ok, repos} <-
+               get("/users/#{username}/repos?sort=pushed&direction=desc&per_page=100") do
           {:ok,
            %{
              login: profile["login"],
@@ -33,12 +34,13 @@ defmodule Gitglow.Parser.GitHub do
              location: profile["location"],
              blog: profile["blog"],
              company: profile["company"],
+             twitter_username: profile["twitter_username"],
              public_repos: profile["public_repos"],
              followers: profile["followers"],
              following: profile["following"],
              avatar_url: profile["avatar_url"],
              html_url: profile["html_url"],
-             repos: repos |> List.wrap() |> Enum.map(&summarise_repo/1)
+             repos: top_repos(repos)
            }}
         end
     end
@@ -56,6 +58,18 @@ defmodule Gitglow.Parser.GitHub do
     |> List.first()
     |> to_string()
     |> String.trim()
+  end
+
+  # GitHub's API can't sort by stars, so we pull the most recently active repos
+  # and rank them by stars client-side, surfacing the strongest work first while
+  # excluding forks.
+  defp top_repos(repos) do
+    repos
+    |> List.wrap()
+    |> Enum.reject(&(&1["fork"] == true))
+    |> Enum.sort_by(&(&1["stargazers_count"] || 0), :desc)
+    |> Enum.take(8)
+    |> Enum.map(&summarise_repo/1)
   end
 
   defp summarise_repo(r) do

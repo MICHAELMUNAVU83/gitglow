@@ -54,9 +54,10 @@ defmodule Gitglow.ReadmeBuilder do
   end
 
   defp github_section(data) do
+    repo_list = Map.get(data, :repos, [])
+
     repos =
-      data
-      |> Map.get(:repos, [])
+      repo_list
       |> Enum.map(fn r ->
         stars = if r.stars, do: " (★#{r.stars})", else: ""
         lang = if r.language, do: " [#{r.language}]", else: ""
@@ -73,12 +74,34 @@ defmodule Gitglow.ReadmeBuilder do
     Location: #{data[:location] || "(not set)"}
     Company: #{data[:company] || "(not set)"}
     Website/blog: #{present(data[:blog])}
+    Twitter/X: #{present(data[:twitter_username])}
+    Profile URL: #{present(data[:html_url])}
     Public repos: #{data[:public_repos]} | Followers: #{data[:followers]} | Following: #{data[:following]}
+
+    Primary languages (ranked by how many repos use them — a better signal of what
+    they actually write than GitHub's byte-based language bar):
+    #{language_ranking(repo_list)}
 
     Top repositories:
     #{if repos == "", do: "  (none public)", else: repos}
     """
     |> String.trim()
+  end
+
+  # Tallies each repo's primary language so the AI can lead the Tech Stack with
+  # what the person actually writes most, rather than trusting GitHub's byte count
+  # (which over-weights vendored/generated front-end code).
+  defp language_ranking(repos) do
+    repos
+    |> Enum.map(& &1.language)
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_lang, count} -> count end, :desc)
+    |> Enum.map(fn {lang, count} -> "  - #{lang}: #{count} repo#{if count == 1, do: "", else: "s"}" end)
+    |> case do
+      [] -> "  (no language data)"
+      lines -> Enum.join(lines, "\n")
+    end
   end
 
   defp section(_title, text) when text in [nil, ""], do: ""

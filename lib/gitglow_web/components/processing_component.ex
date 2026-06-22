@@ -10,7 +10,7 @@ defmodule GitglowWeb.Components.Processing do
       <h2 class="text-2xl font-bold text-ink">Reading your story…</h2>
       <ul class="mt-8 space-y-3 text-left font-mono text-sm text-ink/60">
         <li class="flex items-center gap-2">
-          <span class="text-accent">›</span> Parsing your CV
+          <span class="text-accent">›</span> Extracting text from your CV
         </li>
         <li class="flex items-center gap-2">
           <span class="text-accent">›</span> Pulling your GitHub repos & stats

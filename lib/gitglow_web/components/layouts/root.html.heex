@@ -4,7 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="GitGlow — your CV & GitHub, glowed up" suffix="">
+    <meta
+      name="description"
+      content="Turn your CV and GitHub profile into a polished README that helps you stand out."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GitGlow" />
+    <meta
+      property="og:title"
+      content="GitGlow | Turn your CV and GitHub into a hiring-ready README"
+    />
+    <meta
+      property="og:description"
+      content="Turn your CV and GitHub profile into a polished README that helps you stand out."
+    />
+    <meta property="og:url" content={GitglowWeb.Endpoint.url() <> ~p"/"} />
+    <meta property="og:image" content={GitglowWeb.Endpoint.url() <> ~p"/images/logo.png"} />
+    <meta property="og:image:alt" content="GitGlow logo" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="GitGlow | Turn your CV and GitHub into a hiring-ready README" />
+    <meta
+      name="twitter:description"
+      content="Turn your CV and GitHub profile into a polished README that helps you stand out."
+    />
+    <meta name="twitter:image" content={GitglowWeb.Endpoint.url() <> ~p"/images/logo.png"} />
+    <link rel="canonical" href={GitglowWeb.Endpoint.url() <> ~p"/"} />
+    <link rel="icon" type="image/png" sizes="any" href={~p"/images/logo.png"} />
+    <link rel="apple-touch-icon" href={~p"/images/logo.png"} />
+    <.live_title default="GitGlow | Turn your CV and GitHub into a hiring-ready README" suffix="">
       {assigns[:page_title]}
     </.live_title>
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
