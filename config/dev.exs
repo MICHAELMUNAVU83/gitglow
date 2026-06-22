@@ -9,10 +9,10 @@ import Config
 # Binding to loopback ipv4 address prevents access from other machines.
 config :gitglow, GitglowWeb.Endpoint,
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: 4000],
+  http: [port: 8300],
   check_origin: false,
   code_reloader: true,
-  debug_errors: true,
+  debug_errors: false,
   secret_key_base: "naBaKRPTPlWU3MOgOkV3l94IPM6T9o87Rc2jfKn4rOj/X7i/TQlNHw+y1IAFe5uL",
   watchers: [
     esbuild: {Esbuild, :install_and_run, [:gitglow, ~w(--sourcemap=inline --watch)]},

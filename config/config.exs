@@ -19,6 +19,7 @@ config :gitglow, GitglowWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [html: GitglowWeb.ErrorHTML, json: GitglowWeb.ErrorJSON],
+    root_layout: [html: {GitglowWeb.Layouts, :root}],
     layout: false
   ],
   pubsub_server: Gitglow.PubSub,

@@ -15,7 +15,8 @@ The app is built as a single step-based LiveView:
 `landing -> input -> processing -> questions -> generating -> result`
 
 The screenshots below are the uploaded captures from `docs/readme/`, renamed to
-match the flow.
+match the flow. The input stage is shown in three separate captures, and the
+brief generating state is not included in this screenshot set.
 
 ### 1. Landing
 
