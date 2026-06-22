@@ -38,9 +38,9 @@ defmodule GitglowWeb.GitGlowLive do
             aria-label="Restart GitGlow"
           >
             <img
-              src={~p"/images/logo.png"}
+              src={~p"/images/logonobg.png"}
               alt="GitGlow"
-              class="h-9 w-9 rounded-full object-cover shadow-sm"
+              class="h-9 w-9 object-contain"
             />
             <span>GitGlow</span>
           </button>

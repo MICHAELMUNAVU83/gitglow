@@ -1,53 +1,113 @@
-# GitGlow 🌟
+# GitGlow
 
-_Turn your CV and GitHub into a profile that gets you hired._
+Turn your CV and GitHub into a hiring-ready README.
 
-GitGlow is a single-page Phoenix LiveView app that reads your CV (PDF), your
-GitHub profile, and (optionally) your personal website, asks a handful of sharp
-clarifying questions, and generates a polished GitHub profile `README.md` you can
-drop straight into your profile repo.
+GitGlow is a single-page Phoenix LiveView app that takes a CV PDF, a GitHub
+profile, and an optional website, asks a few sharp follow-up questions, and
+turns that context into a polished GitHub profile `README.md`.
 
-## How it works
+Live app: https://gitglow.michaelmunavu.com
 
-A single LiveView (`GitglowWeb.GitGlowLive`) drives a step-based state machine:
+## Product Flow
 
-```
-:landing → :input → :processing → :questions → :generating → :result
-```
+The app is built as a single step-based LiveView:
 
-| Stage        | What happens                                                            |
-| ------------ | ---------------------------------------------------------------------- |
-| Input        | Upload CV, enter GitHub username/URL + optional website, pick a style  |
-| Processing   | CV parsed (Poppler), GitHub API queried, website scraped — concurrently |
-| Questions    | OpenAI generates 6 personalisation questions                           |
-| Generating   | OpenAI synthesises the final README from context + answers             |
-| Result       | Rendered Markdown preview, raw view, copy & download `.md`             |
+`landing -> input -> processing -> questions -> generating -> result`
 
-### Architecture
+The screenshots below are the uploaded captures from `docs/readme/`, renamed to
+match the flow.
 
-- **Parsers** (`lib/gitglow/parser/`) — `CV` (Poppler `pdftotext`), `GitHub`
-  (REST API via `Req`), `Website` (`Req` + `Floki`).
-- **`Gitglow.ReadmeBuilder`** — gathers context concurrently and assembles the
-  prompt context.
-- **`Gitglow.AI`** — OpenAI Chat Completions wrapper (questions + README).
-- **Components** (`lib/gitglow_web/components/`) — one function component per step.
-- Markdown is rendered server-side with `Earmark`; copy/download are handled by
-  the `ReadmeActions` JS hook.
+### 1. Landing
 
-## Running locally
+![Landing screen](docs/readme/landing.png)
 
-Prerequisites: Elixir/Erlang and **Poppler** (`brew install poppler` on macOS,
-`apt install poppler-utils` on Debian/Ubuntu).
+The hero explains the product and sends the user into the guided flow.
+
+### 2. Profile Brief
+
+![Input step 1](docs/readme/input-step-1.png)
+
+The user uploads a CV, enters a GitHub username or URL, optionally adds a
+personal website, and picks a README style.
+
+### 3. Website
+
+![Input step 2](docs/readme/input-step-2.png)
+
+The second setup screen adds an optional website for extra context.
+
+### 4. Style
+
+![Input step 3](docs/readme/input-step-3.png)
+
+The final setup screen lets the user choose the tone of the README.
+
+### 5. Processing
+
+![Processing screen](docs/readme/processing.png)
+
+GitGlow parses the CV, fetches GitHub data, and scrapes the website in
+parallel.
+
+### 6. Questions
+
+![Questions screen](docs/readme/questions.png)
+
+OpenAI generates six clarifying questions so the README reflects the user
+better.
+
+### 7. Result
+
+![Result screen](docs/readme/result.png)
+
+The user can preview the README, switch to raw markdown, copy it, download it,
+or start over.
+
+## Architecture
+
+- `lib/gitglow_web/live/gitglow_live.ex` drives the full flow.
+- `lib/gitglow_web/components/` contains one component per stage.
+- `lib/gitglow/parser/` handles CV, GitHub, and website extraction.
+- `lib/gitglow/readme_builder.ex` gathers context concurrently.
+- `lib/gitglow/ai.ex` wraps the OpenAI calls for questions and README output.
+- `Earmark` renders the markdown preview in the result view.
+
+## Local Setup
+
+Prerequisites:
+
+- Elixir and Erlang
+- Poppler for `pdftotext` support
+
+On macOS:
 
 ```bash
-export OPENAI_API_KEY=sk-...      # required
-export GITHUB_TOKEN=ghp_...       # optional — raises GitHub rate limit 60 → 5000/hr
+brew install poppler
+```
 
+On Debian or Ubuntu:
+
+```bash
+apt install poppler-utils
+```
+
+Environment variables:
+
+```bash
+export OPENAI_API_KEY=sk-...
+export GITHUB_TOKEN=ghp_...
+```
+
+`GITHUB_TOKEN` is optional, but it raises the GitHub API rate limit.
+
+Run the app:
+
+```bash
 mix setup
 mix phx.server
 ```
 
-Visit [`localhost:4000`](http://localhost:4000).
+Then open `http://localhost:4000`.
 
 ## Tests
 
@@ -57,7 +117,14 @@ mix test
 
 ## Deploying
 
-A `Dockerfile` (generated via `mix phx.gen.release --docker`, with
-`poppler-utils` added) is included. Set `OPENAI_API_KEY`, `SECRET_KEY_BASE`,
-`PHX_HOST`, and optionally `GITHUB_TOKEN` in the runtime environment. The app is
-stateless — no database required.
+The production host is `gitglow.michaelmunavu.com`.
+
+Set these runtime variables in production:
+
+- `OPENAI_API_KEY`
+- `SECRET_KEY_BASE`
+- `PHX_HOST`
+- `PORT`
+- `GITHUB_TOKEN` if you want the higher GitHub rate limit
+
+The app is stateless and does not require a database.
